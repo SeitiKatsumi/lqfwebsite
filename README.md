@@ -38,9 +38,15 @@ Porta interna:
 80
 ```
 
-## Iris no Live Chat e Admin legado
+## Formulários e WhatsApp
 
-O chat do site usa o canal web do Live Chat, que concentra a IA, os atendentes e o histórico. Configure no CapRover (valores por implantação):
+O formulário inicial da Iris e o formulário de projeto em `/contato` abrem o WhatsApp da LQF, `5517991185880`, com a mensagem “Olá, vim do site e gostaria de iniciar um atendimento.” e os dados preenchidos. O visitante confirma o envio no WhatsApp. O formulário de projeto continua registrando a solicitação em `/api/contact` antes de redirecionar; o formulário inicial da Iris não inicia mais uma conversa web.
+
+Validação: `node lib/whatsapp.test.mjs`, `pnpm build` e, com o site aberto pelo Playwright CLI, `playwright-cli run-code --filename deploy/qa-whatsapp.js`. O teste de navegador simula o salvamento e intercepta a navegação externa, sem enviar mensagens reais.
+
+## Live Chat e Admin legado
+
+As APIs antigas de chat permanecem disponíveis com sua configuração por implantação e não são usadas pelos formulários atuais:
 
 ```text
 LIVECHAT_BASE_URL=https://live.elevenmind.com.br

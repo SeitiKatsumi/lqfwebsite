@@ -1,7 +1,8 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const categories = ["Capilar", "Facial", "Corporal", "Mãos e Pés", "Unhas", "Infantil", "Materna", "Private Label", "Desenvolvimento sob demanda"];
 
@@ -21,7 +22,6 @@ const initialForm = {
 export function ContactForm() {
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
 
   function updateField(field: keyof typeof initialForm, value: string) {
@@ -31,7 +31,6 @@ export function ContactForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    setSuccess("");
     setError("");
 
     try {
@@ -47,8 +46,18 @@ export function ContactForm() {
         return;
       }
 
-      setSuccess(data.message || "Projeto enviado com sucesso.");
-      setForm(initialForm);
+      window.location.assign(buildWhatsAppUrl([
+        ["Nome", form.name],
+        ["Empresa", form.company],
+        ["E-mail", form.email],
+        ["WhatsApp", form.whatsapp],
+        ["Tipo de projeto", form.projectType],
+        ["Categoria de interesse", form.category],
+        ["Já possui fórmula?", form.hasFormula],
+        ["Já possui embalagem?", form.hasPackaging],
+        ["Volume estimado", form.estimatedVolume],
+        ["Mensagem", form.message]
+      ]));
     } catch {
       setError("Não foi possível enviar agora. Tente novamente em instantes.");
     } finally {
@@ -79,12 +88,6 @@ export function ContactForm() {
           className="min-h-36 rounded-2xl border border-graphite/12 bg-porcelain px-4 py-3 outline-none transition focus:border-brass"
         />
       </label>
-      {success && (
-        <p className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          <CheckCircle2 className="h-4 w-4" />
-          {success}
-        </p>
-      )}
       {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       <button
         type="submit"
@@ -92,7 +95,7 @@ export function ContactForm() {
         className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-graphite px-6 text-sm font-medium text-white transition hover:bg-graphite/88 disabled:opacity-55 md:w-fit"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        Enviar projeto
+        Continuar no WhatsApp
       </button>
     </form>
   );
