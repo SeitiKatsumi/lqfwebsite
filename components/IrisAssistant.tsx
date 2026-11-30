@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Sparkles, X } from "lucide-react";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, formatBrazilianPhone } from "@/lib/whatsapp";
 
 export function IrisAssistant() {
   const pathname = usePathname();
@@ -113,13 +113,14 @@ export function IrisAssistant() {
                     />
                     <input
                       value={whatsapp}
-                      onChange={(event) => setWhatsapp(event.target.value)}
+                      onChange={(event) => setWhatsapp(formatBrazilianPhone(event.target.value))}
                       required
-                      placeholder="WhatsApp"
+                      placeholder="WhatsApp com DDD"
                       aria-label="WhatsApp"
                       type="tel"
-                      minLength={8}
-                      maxLength={30}
+                      autoComplete="tel-national"
+                      pattern={String.raw`\(\d{2}\) \d{4,5}-\d{4}`}
+                      title="Informe o DDD e o número do WhatsApp. Exemplo: (11) 91234-5678."
                       className="h-12 rounded-2xl border border-graphite/10 bg-white px-4 text-sm outline-none focus:border-stone"
                     />
                   </div>

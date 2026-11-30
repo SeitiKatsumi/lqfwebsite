@@ -22,7 +22,13 @@ async (page) => {
   await page.getByRole("button", { name: "Abrir assistente Iris" }).click();
   await page.getByRole("textbox", { name: "Nome", exact: true }).fill("João & Maria");
   await page.getByRole("textbox", { name: "E-mail", exact: true }).fill("qa+site@example.com");
-  await page.getByRole("textbox", { name: "WhatsApp", exact: true }).fill("+12025550199");
+  const phone = page.getByRole("textbox", { name: "WhatsApp", exact: true });
+  await phone.pressSequentially("11912345678999");
+  if (await phone.inputValue() !== "(11) 91234-5678" || !await phone.evaluate((input) => input.validity.valid)) throw new Error("Invalid phone mask or digit limit");
+  await phone.fill("1191234");
+  if (await phone.evaluate((input) => input.validity.valid)) throw new Error("Incomplete phone accepted");
+  await phone.fill("+55 (11) 91234-5678");
+  if (await phone.inputValue() !== "(11) 91234-5678") throw new Error("Country code was not normalized");
   const company = page.getByRole("textbox", { name: "Nome da empresa", exact: true });
   await page.getByRole("button", { name: "Continuar no WhatsApp" }).click();
   if (await company.evaluate((input) => input.validity.valid)) throw new Error("Company must be required");
@@ -37,7 +43,7 @@ async (page) => {
   await page.waitForURL("https://wa.me/**");
   let url = new URL(page.url());
   let message = url.searchParams.get("text");
-  if (url.pathname !== "/5517991185880" || !message.startsWith("Olá, vim do site") || !message.includes("Empresa: Ação + Beleza") || !message.includes("E-mail: qa+site@example.com")) throw new Error("Incorrect Iris WhatsApp link");
+  if (url.pathname !== "/5517991185880" || !message.startsWith("Olá, vim do site") || !message.includes("Empresa: Ação + Beleza") || !message.includes("E-mail: qa+site@example.com") || !message.includes("WhatsApp: (11) 91234-5678")) throw new Error("Incorrect Iris WhatsApp link");
   if (irisRequests) throw new Error("Intake still contacted the web chat");
   await page.goto(`${base}/contato#formulario`);
   await page.getByRole("textbox", { name: "Nome", exact: true }).fill("João & Maria");
